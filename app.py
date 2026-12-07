@@ -24,30 +24,45 @@ NAMA_NEGARA = {"IDN": "Indonesia", "MYS": "Malaysia", "PHL": "Filipina", "THA": 
                "KHM": "Kamboja", "IND": "India", "BGD": "Bangladesh", "NGA": "Nigeria", "KEN": "Kenya",
                "BRA": "Brasil", "DEU": "Jerman"}
 
-st.set_page_config(page_title="EquiSet-TFM · Findex 2025", page_icon="🎯", layout="wide",
+st.set_page_config(page_title="Tak Satu Pun Tertinggal · EquiSet-TFM", page_icon="🎯", layout="wide",
                    initial_sidebar_state="expanded")
 
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
-html, body, [class*="css"] {{ font-family: 'Plus Jakarta Sans', sans-serif; }}
+html, body, .stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp button, .stApp input, .stApp textarea, .stApp th, .stApp td, .stApp div[data-testid="stMarkdownContainer"],
+.stApp span:not([data-testid="stIconMaterial"]):not([class*="material"]):not([class*="Icon"]) {{
+    font-family: 'Plus Jakarta Sans', sans-serif !important; }}
 .block-container {{ padding-top: 1.2rem; padding-bottom: 2rem; max-width: 1400px; }}
 .hero {{ background: linear-gradient(115deg, {RED} 0%, {GOLD} 50%, {TEAL} 100%); color: white;
         box-shadow: 0 10px 30px rgba(230,57,70,.25);
         padding: 28px 32px; border-radius: 22px; margin-bottom: 18px; position: relative; overflow: hidden; }}
 .hero:after {{ content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
               border-radius: 50%; background: white; opacity: .15; }}
-.hero h1 {{ font-size: 1.9rem; font-weight: 800; margin: 0 0 6px 0; color: white; }}
+.hero h1 {{ font-size: 2.4rem; font-weight: 800; margin: 2px 0 4px 0; color: white; letter-spacing: -.01em; }}
+.hero h2 {{ font-size: 1.15rem; font-weight: 700; margin: 0 0 10px 0; color: white; opacity: .95; }}
+.hero .kicker {{ font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }}
 .hero p {{ margin: 0; opacity: .85; font-size: 1rem; }}
 .pill {{ display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700;
         margin: 10px 6px 0 0; background: rgba(255,255,255,.14); color: white; }}
 .pill.gold {{ background: white; color: {RED}; }}
 .kpi {{ background: linear-gradient(180deg, {ORANGE_SOFT} 0%, white 70%); border-radius: 18px; padding: 18px 20px;
-       box-shadow: 0 6px 20px rgba(22,53,43,.10); border-top: 6px solid {GOLD}; min-height: 150px; height: 100%;
+       box-shadow: 0 6px 20px rgba(22,53,43,.10); border-top: 6px solid {GOLD}; min-height: 172px; height: 172px;
        display: flex; flex-direction: column; justify-content: space-between; }}
 .kpi .lbl {{ color: #5b6b7a; font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }}
 .kpi .val {{ color: {NAVY}; font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin-top: 4px; }}
 .kpi .sub {{ color: #5b6b7a; font-size: .82rem; margin-top: 4px; }}
+.kpi .val.long {{ font-size: 1.25rem; line-height: 1.25; }}
+.goal {{ background: white; border-radius: 18px; padding: 20px 22px; box-shadow: 0 6px 20px rgba(22,53,43,.10);
+        border-left: 8px solid {TEAL}; min-height: 300px; height: 100%; margin-bottom: 16px; }}
+.goal.part {{ border-left-color: {GOLD}; }} .goal.no {{ border-left-color: {RED}; }}
+.goal .no-t {{ color: {GOLD}; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }}
+.goal h3 {{ color: {NAVY}; font-size: 1.12rem; font-weight: 800; margin: 4px 0 10px 0; line-height: 1.35; }}
+.goal p {{ color: #34433D; font-size: .93rem; line-height: 1.55; margin: 0 0 8px 0; }}
+.goal .impl {{ background: {CREAM}; border-radius: 10px; padding: 8px 12px; font-size: .88rem; color: {NAVY}; }}
+.verdict {{ display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+           color: white; margin-left: 8px; vertical-align: middle; }}
 .kpi.teal {{ border-top-color: {TEAL}; background: linear-gradient(180deg, {GREEN_SOFT} 0%, white 70%); }}
 .kpi.red {{ border-top-color: {RED}; background: linear-gradient(180deg, {RED_SOFT} 0%, white 70%); }}
 .kpi.navy {{ border-top-color: {GOLD}; }}
@@ -174,7 +189,8 @@ def per_negara(indiv):
 
 
 def kpi(kolom, label, nilai, sub="", gaya=""):
-    kolom.markdown(f'<div class="kpi {gaya}"><div class="lbl">{label}</div><div class="val">{nilai}</div>'
+    panjang = " long" if len(str(nilai)) > 9 else ""
+    kolom.markdown(f'<div class="kpi {gaya}"><div class="lbl">{label}</div><div class="val{panjang}">{nilai}</div>'
                    f'<div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 
 
@@ -186,11 +202,20 @@ def pct(x, d=1):
     return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x*100:.{d}f}%"
 
 
+FONT = "Plus Jakarta Sans, sans-serif"
+
+
 def gaya_fig(fig, tinggi=420):
-    fig.update_layout(height=tinggi, margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Plus Jakarta Sans", color=NAVY),
-                      legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title=None),
-                      title_font=dict(size=16, color=NAVY))
+    ada_judul = bool(fig.layout.title.text)
+    ada_legenda = fig.layout.showlegend is not False and len(fig.data) > 1 or any(
+        getattr(t, "showlegend", None) for t in fig.data)
+    atas = 20 + (34 if ada_judul else 0) + (30 if ada_legenda else 0)
+    fig.update_layout(height=tinggi, margin=dict(l=10, r=10, t=atas, b=10), paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=13, color=NAVY),
+                      legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0, title=None, font=dict(size=12)),
+                      title=dict(x=0, xanchor="left", y=1 - 12 / tinggi, yanchor="top",
+                                 font=dict(family=FONT, size=16, color=NAVY)),
+                      hoverlabel=dict(font_family=FONT))
     fig.update_xaxes(gridcolor="#E6EBF0", zeroline=False)
     fig.update_yaxes(gridcolor="#E6EBF0", zeroline=False)
     return fig
@@ -240,16 +265,19 @@ IND_M = IND_F[IND_F.metode == metode_aktif]
 versi = "Kondisional berbobot vs split" if len(METODE) > 1 else "Kondisional berbobot"
 st.markdown(f"""
 <div class="hero">
-  <h1>Siapa yang tertinggal dari layanan keuangan, dan seberapa yakin kita?</h1>
-  <p>Prediksi status inklusi keuangan 3 kelas dengan ensemble tabular foundation model, dilengkapi himpunan prediksi
-  yang menjamin cakupan {TARGET:.0%} untuk setiap kelompok masyarakat.</p>
+  <div class="kicker">EquiSet-TFM · Global Findex 2025</div>
+  <h1>Tak Satu Pun Tertinggal</h1>
+  <h2>Memetakan siapa yang belum terjangkau layanan keuangan, dengan kepastian yang adil bagi setiap kelompok</h2>
+  <p>Ensemble TabPFNv2–TabICLv2 memprediksi status rekening (tanpa rekening, pasif, digital aktif), lalu kalibrasi
+  conformal kondisional berbobot survei mengubahnya menjadi himpunan prediksi dengan target cakupan {TARGET:.0%}
+  untuk setiap kelompok, termasuk perempuan miskin di desa.</p>
   <span class="pill gold">Global Findex 2025</span><span class="pill">{len(META['negara'])} negara</span>
   <span class="pill">{' + '.join(META['ensemble']['komponen'])}</span><span class="pill">{versi}</span>
   <span class="pill">Skema: {META.get('skema_terpilih', '–')}</span>
 </div>""", unsafe_allow_html=True)
 
-tab = st.tabs(["📊 Ringkasan", "🧮 Kalkulator", "⚖️ Cakupan per kelompok", "🌏 Negara & triase",
-               "🤖 Kinerja model", "🔬 Pemilihan skema", "🇮🇩 Faktor penentu (Indonesia)", "🗂️ Data"])
+tab = st.tabs(["📊 Ringkasan", "🎯 Jawaban tujuan", "🧮 Kalkulator", "⚖️ Cakupan per kelompok", "🌏 Negara & triase",
+               "📈 Kinerja model", "🔬 Pemilihan skema", "🔍 Faktor penentu (Indonesia)", "🗂️ Data"])
 
 ck_all = cakupan_kelompok(IND_F, tuple(negara_filter))
 ck = ck_all[ck_all.metode == metode_aktif] if not ck_all.empty else ck_all
@@ -326,8 +354,148 @@ with tab[0]:
     fig.update_xaxes(tickformat=".0%")
     st.plotly_chart(gaya_fig(fig, 420), use_container_width=True)
 
-# ============================================================== 2. KALKULATOR
+# ============================================================== 1b. JAWABAN TUJUAN
+def kartu_tujuan(kolom, no, judul, status, isi, implikasi):
+    warna = {"Terjawab": TEAL, "Terjawab sebagian": GOLD, "Belum terjawab": RED}[status]
+    kelas = {"Terjawab": "", "Terjawab sebagian": "part", "Belum terjawab": "no"}[status]
+    paragraf = "".join(f"<p>{t}</p>" for t in isi)
+    kolom.markdown(f'<div class="goal {kelas}"><div class="no-t">{no}</div>'
+                   f'<h3>{judul}<span class="verdict" style="background:{warna}">{status}</span></h3>'
+                   f'{paragraf}<div class="impl"><b>Artinya:</b> {implikasi}</div></div>', unsafe_allow_html=True)
+
+
+def daftar(x):
+    x = list(x)
+    return "–" if not x else x[0] if len(x) == 1 else ", ".join(x[:-1]) + " dan " + x[-1]
+
+
 with tab[1]:
+    st.markdown('<div class="section">Apa jawaban penelitian ini atas tujuannya?</div>', unsafe_allow_html=True)
+    st.markdown('<div class="caption">Interpretasi otomatis dari hasil di folder yang dimuat (metode fokus: '
+                f'{FOKUS}, semua negara, seed final). Status: hijau = terjawab, oranye = terjawab sebagian.</div>',
+                unsafe_allow_html=True)
+    ck_fokus = cakupan_kelompok(IND, None)
+    ck_fokus = ck_fokus[ck_fokus.metode == FOKUS] if len(ck_fokus) else ck_fokus
+    pn_fokus = per_negara(IND)
+    pn_fokus = pn_fokus[pn_fokus.metode == FOKUS]
+    bb = D["binom"]
+    kol_p = [c for c in bb.columns if str(c).startswith("p_value")][0] if bb is not None else None
+    a, b = st.columns(2)
+
+    # ---- Tujuan 1: kinerja prediksi
+    try:
+        pr = D["peringkat"].iloc[:, 0].sort_values()
+        w = D["wilcoxon"]
+        e0 = w["ensemble"].iloc[0]
+        we = w[w.ensemble == e0]
+        unggul = we[we.p_value < 0.05].pembanding.tolist()
+        setara = we[we.p_value >= 0.05].pembanding.tolist()
+        isi = [f"Peringkat Friedman terbaik diraih <b>{pr.index[0]}</b> (rata-rata peringkat {pr.iloc[0]:.2f}), "
+               f"disusul {pr.index[1]} ({pr.iloc[1]:.2f}) dan {pr.index[2]} ({pr.iloc[2]:.2f}).",
+               f"Uji Wilcoxon: <b>{e0}</b> signifikan lebih baik daripada {daftar(unggul)}"
+               + (f", tetapi <b>tidak berbeda nyata</b> dari {daftar(setara)} (p ≥ 0,05)." if setara else ".")]
+        kartu_tujuan(a, "Tujuan 1", "Apakah ensemble TFM memberi probabilitas terbaik?",
+                     "Terjawab sebagian" if setara else "Terjawab", isi,
+                     "Ensemble layak menjadi sumber probabilitas untuk conformal karena peringkatnya terbaik dan "
+                     "unggul atas model pohon serta regresi logistik"
+                     + ("; namun keunggulannya atas komponen terbaiknya belum signifikan, sehingga perlu disampaikan "
+                        "secara jujur." if setara else "."))
+    except Exception:
+        kartu_tujuan(a, "Tujuan 1", "Apakah ensemble TFM memberi probabilitas terbaik?", "Belum terjawab",
+                     ["Tabel peringkat Friedman atau Wilcoxon tidak ditemukan di folder hasil."], "Periksa isi ZIP.")
+
+    # ---- Tujuan 2: cakupan per kelompok demografis
+    try:
+        kel = ck_fokus[ck_fokus.kelompok != "Semua"].sort_values("cakupan")
+        semua = ck_fokus[ck_fokus.kelompok == "Semua"].iloc[0]
+        lulus = int((kel.cakupan >= TARGET).sum())
+        isi = [f"Cakupan keseluruhan <b>{pct(semua.cakupan)}</b> dengan rata-rata ukuran himpunan "
+               f"<b>{semua.ukuran:.2f}</b> kelas.",
+               f"<b>{lulus} dari {len(kel)}</b> kelompok demografis mencapai target {TARGET:.0%}. Terendah: "
+               f"<b>{kel.iloc[0].kelompok}</b> ({pct(kel.iloc[0].cakupan)}); selisih antarkelompok terbesar "
+               f"{(kel.cakupan.max() - kel.cakupan.min()) * 100:.1f} poin."]
+        if bb is not None:
+            bd = bb[~bb.kelompok.astype(str).str.startswith("Negara")]
+            gagal = bd[bd[kol_p] < 0.05].kelompok.tolist()
+            isi.append("Uji binomial: " + (f"<b>{daftar(gagal)}</b> terbukti di bawah target." if gagal else
+                                           "<b>tidak ada</b> kelompok demografis yang terbukti di bawah target."))
+        else:
+            gagal = []
+        ok = lulus == len(kel) and not gagal
+        kartu_tujuan(b, "Tujuan 2", "Apakah cakupan 90% berlaku adil untuk setiap kelompok?",
+                     "Terjawab" if ok else "Terjawab sebagian", isi,
+                     "Kalibrasi kondisional berbobot survei membuat jaminan cakupan berlaku bukan hanya rata-rata, "
+                     "tetapi juga untuk kelompok rentan dan irisannya." if ok else
+                     "Jaminan cakupan belum merata; kelompok yang tertinggal perlu diberi perhatian khusus.")
+    except Exception:
+        kartu_tujuan(b, "Tujuan 2", "Apakah cakupan 90% berlaku adil untuk setiap kelompok?", "Belum terjawab",
+                     ["Data cakupan per responden tidak lengkap."], "Periksa isi ZIP.")
+
+    c, d = st.columns(2)
+    # ---- Tujuan 3: kestabilan skema & cakupan per negara
+    try:
+        isi = []
+        pf = D["pilih_friedman"]
+        if pf is not None:
+            pf = pf[pf.metode == FOKUS] if "metode" in pf.columns else pf
+            sig = pf[pf.p_value < 0.05]["ukuran"].tolist()
+            isi.append(f"Uji Friedman antar-skema: hasil <b>{'bergantung' if sig else 'tidak bergantung'}</b> pada "
+                       f"cara pembagian data" + (f" (signifikan untuk {daftar(sig)})" if sig else "")
+                       + f". Skema terpilih dengan aturan peringkat: <b>{META.get('skema_terpilih', '–')}</b>.")
+        else:
+            sig = []
+            isi.append(f"Skema yang dipakai: <b>{META.get('skema_terpilih', '–')}</b> "
+                       "(tabel pemilihan skema tidak ada di folder ini).")
+        bawah = pn_fokus[pn_fokus.cakupan < TARGET].sort_values("cakupan")
+        isi.append(f"Tingkat negara: <b>{len(pn_fokus) - len(bawah)} dari {len(pn_fokus)}</b> negara mencapai target"
+                   + (f"; di bawah target: {daftar([f'{NAMA_NEGARA.get(n, n)} ({pct(v)})' for n, v in zip(bawah.negara, bawah.cakupan)])}." if len(bawah) else "."))
+        neg_sig = []
+        if bb is not None:
+            bn = bb[bb.kelompok.astype(str).str.startswith("Negara")]
+            neg_sig = [NAMA_NEGARA.get(str(k).split()[-1], str(k).split()[-1]) for k in bn[bn[kol_p] < 0.05].kelompok]
+            isi.append("Uji binomial negara: " + (f"<b>{daftar(neg_sig)}</b> signifikan di bawah target." if neg_sig
+                                                   else "tidak ada negara yang signifikan di bawah target."))
+        kartu_tujuan(c, "Tujuan 3", "Apakah hasilnya stabil antar-skema dan berlaku di tiap negara?",
+                     "Terjawab sebagian" if (sig or neg_sig) else "Terjawab", isi,
+                     "Pemilihan skema yang ditetapkan sebelumnya mencegah hasil yang hanya kebetulan; cakupan per "
+                     "negara yang belum tercapai menjadi catatan keterbatasan dan arah perbaikan.")
+    except Exception:
+        kartu_tujuan(c, "Tujuan 3", "Apakah hasilnya stabil antar-skema dan berlaku di tiap negara?", "Belum terjawab",
+                     ["Tabel pemilihan skema atau uji binomial tidak lengkap."], "Periksa isi ZIP.")
+
+    # ---- Tujuan 4: faktor penentu di Indonesia
+    try:
+        imp = D["shap_imp"].iloc[:, 0].sort_values(ascending=False)
+        isi = [f"Faktor terkuat peluang <b>tidak punya rekening</b>: <b>{imp.index[0]}</b> "
+               f"(rata-rata |φ| {imp.iloc[0]:.3f}), disusul {imp.index[1]} ({imp.iloc[1]:.3f}) dan "
+               f"{imp.index[2]} ({imp.iloc[2]:.3f})."]
+        if D["shap_int"] is not None and len(D["shap_int"]):
+            top = D["shap_int"].sort_values("rata2_|SII|", ascending=False).iloc[0]
+            isi.append(f"Interaksi terkuat: <b>{top.fitur_1} × {top.fitur_2}</b> (SII {top.rata2_SII:+.4f}), "
+                       + ("artinya kedua faktor <b>saling menggantikan</b> sebagian informasi."
+                          if top.rata2_SII < 0 else "artinya kedua faktor <b>saling memperkuat</b>."))
+        kartu_tujuan(d, "Tujuan 4", "Faktor apa yang menentukan seseorang di Indonesia belum punya rekening?",
+                     "Terjawab", isi,
+                     f"Program inklusi di Indonesia paling berpeluang berdampak bila menyasar {imp.index[0]} dan "
+                     f"{imp.index[1]}.")
+    except Exception:
+        kartu_tujuan(d, "Tujuan 4", "Faktor apa yang menentukan seseorang di Indonesia belum punya rekening?",
+                     "Belum terjawab", ["Tabel Shapley tidak ditemukan."], "Periksa isi ZIP.")
+
+    # ---- Luaran akhir: triase
+    try:
+        valid = IND[IND.metode == FOKUS].groupby("kategori").apply(lambda g: wavg((g.y == 0).astype(float), g.w))
+        porsi = IND[IND.metode == FOKUS].groupby("kategori").w.sum() / IND[IND.metode == FOKUS].w.sum()
+        insight("<b>Luaran akhir (triase kebijakan).</b> "
+                + "; ".join(f"{k}: {pct(porsi.get(k, np.nan))} responden, {pct(valid.get(k, np.nan))} di antaranya benar-benar tanpa rekening"
+                            for k in WARNA_KAT if k in valid.index)
+                + ". Kategori Prioritas tepat sasaran bila porsi tanpa rekeningnya tinggi; porsi Verifikasi yang besar "
+                  "menandakan data demografi saja belum cukup untuk memutuskan dengan yakin.")
+    except Exception:
+        pass
+
+# ============================================================== 2. KALKULATOR
+with tab[2]:
     st.markdown('<div class="section">Kalkulator himpunan prediksi</div>', unsafe_allow_html=True)
     st.markdown('<div class="caption">Masukkan karakteristik seseorang. Model memberi peluang tiap status, lalu '
                 'kalibrasi conformal mengubahnya menjadi himpunan yang dijamin memuat status sebenarnya '
@@ -426,7 +594,7 @@ with tab[1]:
         st.caption(META.get("catatan_kalkulator", ""))
 
 # ============================================================== 3. CAKUPAN PER KELOMPOK
-with tab[2]:
+with tab[3]:
     st.markdown('<div class="section">Apakah jaminan cakupan berlaku untuk semua kelompok?</div>', unsafe_allow_html=True)
     st.markdown('<div class="caption">Cakupan = persentase responden uji yang status sebenarnya masuk ke himpunan prediksi '
                 '(tertimbang bobot survei), dirata-ratakan atas seed final.</div>', unsafe_allow_html=True)
@@ -466,7 +634,7 @@ with tab[2]:
                          use_container_width=True)
 
 # ============================================================== 4. NEGARA & TRIASE
-with tab[3]:
+with tab[4]:
     st.markdown('<div class="section">Peta prioritas kebijakan</div>', unsafe_allow_html=True)
     if len(pn_m):
         pilih_peta = st.radio("Warna peta", ["Prioritas", "Verifikasi", "tanpa_rekening", "cakupan"], horizontal=True,
@@ -498,7 +666,7 @@ with tab[3]:
                 "demografi saja belum cukup untuk memutuskan dengan yakin.")
 
 # ============================================================== 5. KINERJA MODEL
-with tab[4]:
+with tab[5]:
     st.markdown('<div class="section">Model mana yang memberi probabilitas terbaik?</div>', unsafe_allow_html=True)
     st.markdown('<div class="caption">Log-loss dipakai sebagai metrik utama karena conformal memakai probabilitas.</div>',
                 unsafe_allow_html=True)
@@ -538,7 +706,7 @@ with tab[4]:
         st.plotly_chart(gaya_fig(fig, 300), use_container_width=True)
 
 # ============================================================== 6. PEMILIHAN SKEMA
-with tab[5]:
+with tab[6]:
     st.markdown('<div class="section">Skema pembagian data mana yang paling stabil?</div>', unsafe_allow_html=True)
     st.markdown('<div class="caption">Lima skema dibandingkan dengan 10 pengulangan (seed 0–9). Skema terpilih lalu '
                 'dijalankan ulang pada seed baru untuk hasil final.</div>', unsafe_allow_html=True)
@@ -562,7 +730,9 @@ with tab[5]:
             for kol, var, judul in [(a, "terburuk", "Cakupan kelompok terburuk per pengulangan"),
                                     (b, "ukuran", "Ukuran himpunan per pengulangan")]:
                 fig = px.box(ps, x="skema", y=var, color="metode", points="all", color_discrete_map=WARNA_METODE,
-                             category_orders={"skema": pr.skema.tolist()})
+                             category_orders={"skema": pr.skema.tolist()},
+                             labels={"terburuk": "Cakupan kelompok terburuk", "ukuran": "Ukuran himpunan",
+                                     "skema": "", "metode": "Metode"})
                 if var == "terburuk":
                     fig.add_hline(y=TARGET, line_dash="dash", line_color=RED); fig.update_yaxes(tickformat=".0%")
                 fig.update_layout(title=judul, xaxis_title="")
@@ -584,7 +754,7 @@ with tab[5]:
                          hide_index=True, use_container_width=True)
 
 # ============================================================== 7. SHAPLEY
-with tab[6]:
+with tab[7]:
     st.markdown('<div class="section">Apa yang membuat seseorang di Indonesia tidak punya rekening?</div>',
                 unsafe_allow_html=True)
     st.markdown('<div class="caption">Nilai Shapley membagi peluang “tanpa rekening” secara adil ke setiap faktor; '
@@ -629,7 +799,7 @@ with tab[6]:
                                                          f"(rata-rata {r.basis:.0%})"), 420), use_container_width=True)
 
 # ============================================================== 8. DATA
-with tab[7]:
+with tab[8]:
     st.markdown('<div class="section">Penjelajah data responden uji</div>', unsafe_allow_html=True)
     a, b, c = st.columns(3)
     kat_f = a.multiselect("Kategori", list(WARNA_KAT), default=list(WARNA_KAT))
