@@ -3,7 +3,7 @@ Dashboard interaktif — Kalibrasi Conformal Kondisional Berbobot Survei
 pada Ensemble TabPFNv2–TabICLv2 · Global Findex 2025
 
 Jalankan:  streamlit run app.py
-Data    :  ekstrak file ZIP hasil Kaggle (hasil_versi_a.zip / hasil_versi_b.zip) ke folder `data/`
+Data    :  hasil final versi A tersimpan di data/hasil_versi_a/ (dimuat otomatis)
            di samping app.py, atau unggah ZIP lewat sidebar.
 """
 import io, os, json, glob, zipfile, tempfile
@@ -90,10 +90,16 @@ section[data-testid="stSidebar"] .stSelectbox div, section[data-testid="stSideba
 
 
 # ============================================================== DATA
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_BAWAAN = os.path.join(APP_DIR, "data", "hasil_versi_a")  # hasil final, ikut tersimpan di repositori
+
+
 def cari_folder_data():
-    kandidat = [p for p in glob.glob("data/**/dashboard", recursive=True)] + \
-               [p for p in glob.glob("**/dashboard", recursive=True) if "site-packages" not in p]
-    return sorted({os.path.dirname(os.path.abspath(p)) for p in kandidat})
+    kandidat = glob.glob(os.path.join(APP_DIR, "data", "**", "dashboard"), recursive=True)
+    folders = sorted({os.path.dirname(os.path.abspath(p)) for p in kandidat})
+    if DATA_BAWAAN in folders:  # hasil final selalu jadi pilihan pertama
+        folders.remove(DATA_BAWAAN); folders.insert(0, DATA_BAWAAN)
+    return folders
 
 
 @st.cache_data(show_spinner=False)
@@ -225,17 +231,20 @@ def gaya_fig(fig, tinggi=420):
 with st.sidebar:
     st.markdown("## 🎯 EquiSet-TFM")
     st.caption("Kalibrasi conformal kondisional berbobot survei · Global Findex 2025")
-    unggah = st.file_uploader("Unggah ZIP hasil Kaggle", type="zip",
-                              help="hasil_versi_a.zip atau hasil_versi_b.zip dari panel Output Kaggle")
     folder = None
+    pilihan = cari_folder_data()
+    if len(pilihan) == 1:
+        folder = pilihan[0]
+        st.success("Data hasil final dimuat otomatis.")
+    elif pilihan:
+        folder = st.selectbox("Folder hasil", pilihan, format_func=lambda p: os.path.basename(p))
+    with st.expander("Ganti data (opsional)"):
+        unggah = st.file_uploader("Unggah ZIP hasil Kaggle", type="zip",
+                                  help="Hanya jika ingin melihat hasil lain. Tanpa unggahan, dashboard memakai data bawaan.")
     if unggah is not None:
         folder = ekstrak_zip(unggah.getvalue())
-    else:
-        pilihan = cari_folder_data()
-        if pilihan:
-            folder = st.selectbox("Folder hasil", pilihan, format_func=lambda p: os.path.basename(p))
     if folder is None:
-        st.info("Ekstrak ZIP hasil Kaggle ke folder `data/` di samping app.py, atau unggah ZIP di atas.")
+        st.error("Folder `data/hasil_versi_a/` tidak ditemukan di repositori. Pastikan folder `data` ikut terunggah ke GitHub.")
         st.stop()
 
 D = muat(folder)
